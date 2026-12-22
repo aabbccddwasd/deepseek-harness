@@ -86,12 +86,14 @@ describe('SidebarRoot.module.css', () => {
     expect(scrollport?.get('display')).toBe('grid')
     expect(scrollport?.get('overflow-y')).toBe('auto')
     expect(scrollport?.get('overflow-x')).toBe('hidden')
-    expect(scrollport?.get('grid-template-columns')).toBe('4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px)')
+    expect(scrollport?.get('grid-template-columns')).toBe('4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px)')
     expect(scrollport?.get('grid-template-rows')).toBe('8px max-content 2px max-content')
     expect(declarations('.scrollRegion')?.get('margin-top')).toBe('4px')
     expect(declarations('.collapsed .scrollRegion')?.get('margin-top')).toBe('0')
     expect(scrollport?.get('margin-left')).toBe('-4px')
     expect(scrollport?.get('margin-right')).toBe('calc(2px - var(--dsh-sidebar-inline-padding))')
+    expect(scrollport?.get('scrollbar-gutter')).toBe('stable')
+    expect(scrollport?.get('scroll-padding-top')).toBe('36px')
     expect(scrollport?.get('scroll-padding-block')).toBeUndefined()
     expect(declarations('.panelList')?.get('grid-row')).toBe('2')
     expect(declarations('.regionArea')?.get('grid-row')).toBe('4')
@@ -107,11 +109,11 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.collapsed .scrollArea')?.get('margin')).toBe('0')
   })
 
-  it('hides the expanded viewport scrollbar and publishes its scroll state to the section', () => {
-    const expanded = declarations('.root:not(.collapsed) .scrollArea')
-    expect(expanded?.get('container-type')).toBe('scroll-state')
-    expect(expanded?.get('scrollbar-width')).toBe('none')
-    expect(declarations('.root:not(.collapsed) .scrollArea::-webkit-scrollbar')?.get('display')).toBe('none')
+  it('scrolls the navigation and workspace section in one themed viewport without a scroll-state query', () => {
+    expect(declarations('.root:not(.collapsed) .scrollArea')).toBeUndefined()
+    expect(declarations('.root:not(.collapsed) .scrollArea::-webkit-scrollbar')).toBeUndefined()
+    expect(css).not.toContain('scroll-state')
+    expect(css).not.toContain('scrollbar-width: none')
   })
 
   it('keeps the reviewed expanded spacing separate from rail and caption controls', () => {
@@ -142,6 +144,9 @@ describe('SidebarRoot.module.css', () => {
     )
     expect(declarations(`${darwin} .scrollFade`)?.get('opacity')).toBe('1')
     expect(declarations(`${windowed} .scrollFade`)?.get('opacity')).toBe('0')
+    const stickyHeader = declarations(`${windowed} .root:not(.collapsed) [data-sidebar-workspace-header]`)
+    expect(stickyHeader?.get('background')).toBe('color-mix(in srgb, var(--dsw-specific-sidebar-fill) 72%, transparent)')
+    expect(stickyHeader?.get('backdrop-filter')).toBe('blur(20px) saturate(1.4)')
     expect(declarations(`${windowed} .scrollFade`)?.has('display')).toBe(false)
     expect(declarations('.collapsed .scrollFade')?.get('display')).toBe('none')
     expect(reducedMotion()).toContain(`${darwin} ${root} .newSession`)

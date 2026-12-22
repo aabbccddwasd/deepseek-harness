@@ -66,8 +66,9 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * grouped/flat session list, and every workspace dialog. Declared by this
      * package's 'sidebar' entry (declaring is claiming); ui-workspace
      * registers the browser. The section renders inside the sidebar viewport,
-     * which is a size container one viewport tall and a scroll-state container,
-     * and binds its own vertical scroller through `useSectionScroller`.
+     * which is a size container one viewport tall and the single vertical
+     * scroller for the navigation, toolbar, and rows; it still accepts the
+     * section-scroller handle for occupants that scroll a nested region.
      */
     'sidebar.workspaces': {
       kind: 'single'

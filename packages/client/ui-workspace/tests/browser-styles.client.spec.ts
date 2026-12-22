@@ -45,42 +45,49 @@ describe('WorkspaceBrowser.module.css list', () => {
   const listArea = declarations('.listArea')
   const list = declarations('.list')
 
-  // The scroll-state rule repeats the expanded list-area selector, so ordinary rules are read before it.
-  const [ordinaryCss = '', scrollStateCss = ''] = css.split('@container scroll-state(scrollable: bottom)')
-  const expandedListArea = declarationsFrom(ordinaryCss, '.root:not(.rail) .listArea')
+  const expandedListArea = declarations('.root:not(.rail) .listArea')
 
-  it('scrolls the expanded list area as the section\'s own scroller while rows keep natural height', () => {
+  it('lays the expanded list area out inside the sidebar scroller while rows keep natural height', () => {
     expect(list?.get('overflow')).toBe('visible')
     expect(list?.get('overflow-y')).toBeUndefined()
     expect(list?.get('scrollbar-gutter')).toBeUndefined()
     expect(list?.get('padding-bottom')).toBe('16px')
     expect(listArea?.get('overflow')).toBe('visible')
     expect(expandedListArea?.get('display')).toBe('block')
-    expect(expandedListArea?.get('overflow-x')).toBe('hidden')
-    expect(expandedListArea?.get('overflow-y')).toBe('auto')
-    expect(expandedListArea?.get('scrollbar-gutter')).toBe('stable')
+    expect(expandedListArea?.get('overflow')).toBe('visible')
+    expect(expandedListArea?.get('overflow-y')).toBeUndefined()
+    expect(expandedListArea?.get('scrollbar-gutter')).toBeUndefined()
     expect(expandedListArea?.get('margin-left')).toBe('-4px')
     expect(expandedListArea?.get('padding-left')).toBe('4px')
-    expect(expandedListArea?.get('margin-right')).toBe('calc(2px - var(--dsh-sidebar-inline-padding))')
-    expect(expandedListArea?.get('padding-right'))
-      .toBe('calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px)')
+    expect(expandedListArea?.get('margin-right')).toBeUndefined()
+    expect(expandedListArea?.get('padding-right')).toBeUndefined()
     expect(root?.get('padding-right')).toBeUndefined()
     expect(declarations('.rail .listArea')).toBeUndefined()
     expect(declarations('.list::-webkit-scrollbar')).toBeUndefined()
   })
 
-  it('leaves user scrolling to the sidebar viewport until it reaches its end', () => {
-    const block = /^ \{([\s\S]*?)\n\}/.exec(scrollStateCss)?.[1] ?? ''
-    expect(declarationsFrom(block, '.root:not(.rail) .listArea')?.get('overflow-y')).toBe('hidden')
+  it('leaves vertical scrolling to the sidebar viewport without a scroll-state query', () => {
+    expect(css).not.toContain('@container')
+    expect(css).not.toContain('scroll-state')
+    expect(css).not.toContain('overflow-y: hidden')
   })
 
-  it('keeps the expanded section at most one viewport tall, and exactly that tall while searching', () => {
+  it('pins the expanded toolbar to the top of the single sidebar scroller', () => {
+    const header = declarations('.root:not(.rail) .sectionHeader')
+    expect(header?.get('position')).toBe('sticky')
+    expect(header?.get('top')).toBe('0')
+    expect(header?.get('z-index')).toBe('2')
+    expect(header?.get('background')).toBe('var(--dsw-specific-sidebar-fill)')
+  })
+
+  it('keeps the expanded section content-sized, and at least one viewport tall while searching', () => {
     const expanded = declarations('.root:not(.rail)')
     expect(root?.get('position')).toBe('relative')
     expect(expanded?.get('flex')).toBe('none')
-    expect(expanded?.get('max-height')).toBe('100cqh')
+    expect(expanded?.get('max-height')).toBeUndefined()
     expect(expanded?.get('height')).toBeUndefined()
-    expect(declarations('.root:not(.rail):has(.searchExpanded)')?.get('height')).toBe('100cqh')
+    expect(declarations('.root:not(.rail):has(.searchExpanded)')?.get('min-height')).toBe('100cqh')
+    expect(declarations('.root:not(.rail):has(.searchExpanded)')?.get('height')).toBeUndefined()
     expect(declarations('.sectionHeader')?.get('background')).toBeUndefined()
     expect(root?.get('--workspace-toolbar-height')).toBe('36px')
     expect(root?.get('--workspace-toolbar-gap')).toBe('0px')
@@ -174,7 +181,7 @@ describe('WorkspaceBrowser.module.css list', () => {
     expect(header?.get('padding-inline')).toBe('calc(var(--dsh-sidebar-paint-inset) + 1px)')
     expect(header?.get('gap')).toBe('0')
     expect(declarations('.root:not(.rail) .sectionHeader:not(:has(.searchExpanded))')?.get('padding-right')).toBe('1px')
-    expect(declarations('.root:not(.rail) .sectionHeader:not(:has(.searchExpanded))')?.get('margin-right')).toBe('-4px')
+    expect(declarations('.root:not(.rail) .sectionHeader:not(:has(.searchExpanded))')?.get('margin-right')).toBe('0')
     expect(declarations('.searchExpanded')?.get('width')).toBe('100%')
     expect(declarations('.searchExpanded')?.get('margin-inline')).toBe('0')
     expect(declarations('.searchExpanded .searchButton')?.get('height')).toBe('32px')

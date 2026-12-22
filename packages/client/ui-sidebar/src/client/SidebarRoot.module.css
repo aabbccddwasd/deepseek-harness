@@ -26,9 +26,16 @@
 }
 
 /* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
-   opaque fill here would sit on top of it and block the window vibrancy. */
+   opaque fill here would sit on top of it and block the window vibrancy. The
+   sticky workspace toolbar follows the same glass instead of painting an opaque
+   strip over it. */
 :global([data-platform='darwin']) .root {
   background: transparent;
+}
+
+:global([data-platform='darwin']:not([data-fullscreen])) .root:not(.collapsed) [data-sidebar-workspace-header] {
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
 }
 
 /* Rail geometry (figma rail spec): 36x36 control boxes centered in the 56px
@@ -122,11 +129,11 @@
 /* Scrollbars in the column are a pointer affordance: the shell adds this
    class whenever the pointer is not inside (SidebarRoot.tsx tracks it),
    and rebinding ui-theme's indirection pair to `transparent` takes the thumb
-   out of every scroll region nested under it — the workspace browser's
-   session list. `transparent` rather than `display: none` on the bar:
-   the reservation (`scrollbar-gutter: stable` on the list) stays in force, so
-   revealing the thumb never reflows a row. Rebinding contract and the two
-   rendering paths it reaches: ui-theme's README.
+   out of every scroll region nested under it — the sidebar viewport's own
+   scrollbar and any inner list. `transparent` rather than `display: none` on
+   the bar: the reservation stays in force, so revealing the thumb never
+   reflows a row. Rebinding contract and the two rendering paths it reaches:
+   ui-theme's README.
    The thumb stays drawn for 500ms after the pointer leaves, then fades out
    linearly over 200ms; an eased or shorter fade of this pale thumb completes
    most of its change in a few frames and reads as a cut. Only the quiet state
@@ -586,38 +593,30 @@
   flex-direction: column;
 }
 
-/* The workspace section is `100cqh` of this bounded region, one viewport tall without a resize observer. */
+/* The workspace search view keeps `100cqh` of this bounded region, one viewport tall without a resize observer. */
 .root:not(.collapsed) .scrollRegion {
   container-type: size;
 }
 
-/* Both gaps scroll away; ordinary rows do not force overflow when they fit. The
-   trailing column keeps content 8px from the sidebar edge; this viewport draws no
-   scrollbar of its own. */
+/* Expanded, navigation, workspace toolbar, and session rows share this one
+   vertical scroller, so touch, wheel, and native scrolling never hand off
+   between nested owners. Both gaps scroll away; ordinary rows do not force
+   overflow when they fit. The trailing column keeps rows clear of the scrollbar,
+   which sits 2px in from the sidebar edge; scroll padding clears the sticky
+   workspace toolbar (36px) for keyboard and reveal scrolling. */
 .scrollArea {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
+  grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px);
   grid-template-rows: 8px max-content 2px max-content;
   align-content: start;
   margin-left: -4px;
   margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-/* Expanded, this viewport only scrolls the navigation away; the section below
-   scrolls its own rows and draws the only visible scrollbar. Descendants query
-   the scroll state to take scrolling once this viewport ends. */
-.root:not(.collapsed) .scrollArea {
-  container-type: scroll-state;
-  scrollbar-width: none;
-}
-
-/* Safari versions without `scrollbar-width` still use the WebKit scrollbar. */
-.root:not(.collapsed) .scrollArea::-webkit-scrollbar {
-  display: none;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 36px;
 }
 
 .scrollArea::before,

@@ -114,7 +114,7 @@ const renderDirectoryFlowOnly: WorkspaceBrowserProps['renderSlot'] = (name: stri
     ? <div data-testid="directory-flow" />
     : null
 
-// Mounted outside a sidebar, the browser binds its list area to nothing.
+// The sidebar viewport is the single vertical scroller; a section-scroller handle is accepted but never bound.
 const SECTION_SCROLLER = { bindScrollerRef: () => {} }
 
 function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
@@ -200,19 +200,17 @@ describe('WorkspaceBrowser', () => {
     }
   })
 
-  it('binds the list area as the section scroller only while the sidebar is wide', () => {
+  it('leaves the sidebar viewport as the single scroller instead of binding the list area', () => {
     const bindScrollerRef = vi.fn()
     const browser = mount({ useSectionScroller: () => ({ bindScrollerRef }) })
     const list = browser.view.container.querySelector<HTMLElement>('[data-sidebar-list-area]')!
-    expect(bindScrollerRef).toHaveBeenLastCalledWith(list)
+    expect(bindScrollerRef).not.toHaveBeenCalled()
     rerender(browser, { wide: false })
-    // React 19's development build detaches a callback ref with extra undefined arguments after null.
-    expect(bindScrollerRef.mock.lastCall?.[0]).toBeNull()
     expect(browser.view.container.querySelector('[data-sidebar-list-area]')).toBe(list)
+    expect(bindScrollerRef).not.toHaveBeenCalled()
     rerender(browser, { wide: true })
-    expect(bindScrollerRef).toHaveBeenLastCalledWith(list)
     browser.view.unmount()
-    expect(bindScrollerRef.mock.lastCall?.[0]).toBeNull()
+    expect(bindScrollerRef).not.toHaveBeenCalled()
   })
 
   it.each(['workspace', 'flat', 'ungrouped'] as const)('keeps %s recency independent of arrival order and saved manual positions', (mode) => {

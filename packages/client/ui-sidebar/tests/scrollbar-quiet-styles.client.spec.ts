@@ -49,9 +49,11 @@ describe('SidebarRoot.module.css quiet column', () => {
     expect(reduced?.[1]).toMatch(/\.root\.quietBars\s*\{\s*transition-duration:\s*0s;\s*\}/)
   })
 
-  it('leaves the gutter reservation to the scrolling region', () => {
-    // Hiding the thumb must not move a row: the reservation lives on the list
-    // (ui-workspace), so the column states colour only.
-    expect(declarationText).not.toMatch(/scrollbar-gutter/)
+  it('reserves the gutter on the sidebar scrollport only', () => {
+    // Hiding the thumb must not move a row: the reservation lives on the
+    // single sidebar viewport, and the quiet column rule states colour only.
+    const quietRule = /\.root\.quietBars\s*\{[^{}]*\}/.exec(declarationText)?.[0] ?? ''
+    expect(quietRule).not.toMatch(/scrollbar-gutter/)
+    expect(declarationText).toMatch(/\.scrollArea\s*\{[^{}]*scrollbar-gutter:\s*stable/)
   })
 })
